@@ -1,0 +1,151 @@
+<svg width="1280" height="640" viewBox="0 0 1280 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1280" y2="640" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#020817"/>
+      <stop offset="0.55" stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#111827"/>
+      <stop offset="1" stop-color="#0B1120"/>
+    </linearGradient>
+
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="0.5" stop-color="#14B8A6"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="18" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="640" fill="url(#bg)"/>
+
+  <!-- background lines -->
+  <g opacity="0.12" stroke="#94A3B8" stroke-width="1">
+    <path d="M0 90H1280"/>
+    <path d="M0 180H1280"/>
+    <path d="M0 270H1280"/>
+    <path d="M0 360H1280"/>
+    <path d="M0 450H1280"/>
+    <path d="M0 540H1280"/>
+    <path d="M90 0V640"/>
+    <path d="M210 0V640"/>
+    <path d="M330 0V640"/>
+    <path d="M450 0V640"/>
+    <path d="M570 0V640"/>
+    <path d="M690 0V640"/>
+    <path d="M810 0V640"/>
+    <path d="M930 0V640"/>
+    <path d="M1050 0V640"/>
+    <path d="M1170 0V640"/>
+  </g>
+
+  <!-- glow circles -->
+  <circle cx="1030" cy="120" r="140" fill="#8B5CF6" opacity="0.14" filter="url(#glow)"/>
+  <circle cx="1150" cy="430" r="180" fill="#14B8A6" opacity="0.12" filter="url(#glow)"/>
+  <circle cx="260" cy="120" r="110" fill="#38BDF8" opacity="0.10" filter="url(#glow)"/>
+
+  <!-- left content -->
+  <g>
+    <rect x="72" y="82" width="300" height="46" rx="23" fill="#0B1220" stroke="#334155" opacity="0.92"/>
+    <text x="98" y="112" fill="#A5F3FC" font-size="18" font-family="Segoe UI, Arial, sans-serif" font-weight="700" letter-spacing="1.6">
+      OPEN SOURCE PROJECT
+    </text>
+
+    <text x="72" y="220" fill="#F8FAFC" font-size="74" font-family="Segoe UI, Arial, sans-serif" font-weight="800" letter-spacing="-3">
+      grounded
+    </text>
+
+    <text x="72" y="305" fill="#A78BFA" font-size="74" font-family="Segoe UI, Arial, sans-serif" font-weight="800" letter-spacing="-3">
+      rag
+    </text>
+
+    <text x="72" y="385" fill="#E2E8F0" font-size="28" font-family="Segoe UI, Arial, sans-serif" font-weight="500">
+      RAG over your docs with sources,
+    </text>
+    <text x="72" y="425" fill="#E2E8F0" font-size="28" font-family="Segoe UI, Arial, sans-serif" font-weight="500">
+      “I don’t know” when unsure,
+    </text>
+    <text x="72" y="465" fill="#E2E8F0" font-size="28" font-family="Segoe UI, Arial, sans-serif" font-weight="500">
+      and evals from day 1.
+    </text>
+
+    <g transform="translate(72 505)">
+      <rect width="118" height="39" rx="19.5" fill="#0F172A" stroke="#475569"/>
+      <text x="59" y="25" text-anchor="middle" fill="#E2E8F0" font-size="17" font-family="Segoe UI, Arial, sans-serif" font-weight="700">
+        Python
+      </text>
+    </g>
+
+    <g transform="translate(210 505)">
+      <rect width="150" height="39" rx="19.5" fill="#0F172A" stroke="#475569"/>
+      <text x="75" y="25" text-anchor="middle" fill="#E2E8F0" font-size="17" font-family="Segoe UI, Arial, sans-serif" font-weight="700">
+        FastAPI
+      </text>
+    </g>
+
+    <g transform="translate(380 505)">
+      <rect width="160" height="39" rx="19.5" fill="#0F172A" stroke="#475569"/>
+      <text x="80" y="25" text-anchor="middle" fill="#E2E8F0" font-size="17" font-family="Segoe UI, Arial, sans-serif" font-weight="700">
+        ChromaDB
+      </text>
+    </g>
+  </g>
+
+  <!-- right panel -->
+  <g>
+    <rect x="710" y="88" width="470" height="464" rx="30" fill="url(#panel)" stroke="#334155" stroke-width="2"/>
+    <rect x="744" y="118" width="400" height="58" rx="16" fill="#020817" stroke="#334155"/>
+    <circle cx="776" cy="147" r="8" fill="#22C55E"/>
+    <circle cx="801" cy="147" r="8" fill="#F59E0B"/>
+    <circle cx="826" cy="147" r="8" fill="#EF4444"/>
+    <text x="854" y="156" fill="#E2E8F0" font-size="21" font-family="Segoe UI, Arial, sans-serif" font-weight="600">
+      grounded-rag
+    </text>
+
+    <!-- cards -->
+    <g filter="url(#glow)">
+      <rect x="774" y="224" width="220" height="214" rx="18" fill="#0B1220" stroke="#334155"/>
+      <rect x="800" y="250" width="170" height="12" rx="6" fill="#8B5CF6"/>
+      <rect x="800" y="282" width="145" height="12" rx="6" fill="#38BDF8" opacity="0.9"/>
+      <rect x="800" y="314" width="160" height="12" rx="6" fill="#64748B"/>
+      <rect x="800" y="346" width="132" height="12" rx="6" fill="#64748B"/>
+      <rect x="800" y="378" width="150" height="12" rx="6" fill="#64748B"/>
+
+      <rect x="1036" y="264" width="118" height="118" rx="18" fill="url(#accent)"/>
+      <path d="M1080 290L1099 316L1118 342L1145 303" stroke="#F8FAFC" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="1068" cy="334" r="7" fill="#F8FAFC"/>
+      <circle cx="1118" cy="302" r="7" fill="#F8FAFC"/>
+      <circle cx="1145" cy="303" r="7" fill="#F8FAFC"/>
+    </g>
+
+    <g>
+      <rect x="768" y="469" width="110" height="30" rx="15" fill="#020817" stroke="#475569"/>
+      <text x="823" y="489" text-anchor="middle" fill="#A5F3FC" font-size="13" font-family="Segoe UI, Arial, sans-serif" font-weight="700">
+        sources
+      </text>
+
+      <rect x="894" y="469" width="122" height="30" rx="15" fill="#020817" stroke="#475569"/>
+      <text x="955" y="489" text-anchor="middle" fill="#86EFAC" font-size="13" font-family="Segoe UI, Arial, sans-serif" font-weight="700">
+        grounded
+      </text>
+
+      <rect x="1032" y="469" width="108" height="30" rx="15" fill="#020817" stroke="#475569"/>
+      <text x="1086" y="489" text-anchor="middle" fill="#F9A8D4" font-size="13" font-family="Segoe UI, Arial, sans-serif" font-weight="700">
+        evals
+      </text>
+    </g>
+  </g>
+
+  <text x="1180" y="610" text-anchor="end" fill="#94A3B8" font-size="18" font-family="Segoe UI, Arial, sans-serif" font-weight="600">
+    github.com/JessicaGPW/grounded-rag
+  </text>
+</svg>
