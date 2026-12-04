@@ -1,11 +1,11 @@
 """Run the golden set against the current index.
 
-Checks per question:
-- retrieval: is the expected source in the top-k? at which rank?
-- abstention: for out-of-scope questions, does the app say "I don't know"?
-- grounding (answerable questions): does the answer come with a source and is it marked grounded?
+Usage:
+  uv run python evals/run_evals.py                 # score with the configured threshold
+  uv run python evals/run_evals.py --calibrate     # choose the threshold on `tune`, report on `test`
 
-Usage: uv run python evals/run_evals.py [--k 5] [--out evals/results/latest.json]
+Options: --k 5, --out evals/results/latest.json, --min-pass-rate 0.9 (exit 1 below it, for CI).
+What is checked per question is described in src/grounded_rag/evaluation.py.
 """
 
 from __future__ import annotations
@@ -14,53 +14,18 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from grounded_rag.config import get_settings
+from grounded_rag.evaluation import SPLITS, at_threshold, calibrate, load_golden, score, summarize
 from grounded_rag.pipeline import RagPipeline
 
 
-def load_golden(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-
-
-def evaluate(pipeline: RagPipeline, golden: list[dict], k: int) -> dict:
-    rows = []
-    for item in golden:
-        hits = pipeline.search(item["question"], k)
-        answer = pipeline.answerer.answer(item["question"], hits)
-        sources = [h.source for h in hits]
-        expected = item["expected_source"]
-        rank = sources.index(expected) + 1 if expected in sources else None
-        row = {
-            "id": item["id"],
-            "question": item["question"],
-            "expected_source": expected,
-            "rank": rank,
-            "top_score": hits[0].score if hits else None,
-            "grounded": answer.grounded,
-        }
-        if expected is None:
-            row["pass"] = not answer.grounded  # must abstain
-        else:
-            row["pass"] = rank is not None and answer.grounded
-        rows.append(row)
-
-    answerable = [r for r in rows if r["expected_source"]]
-    out_of_scope = [r for r in rows if not r["expected_source"]]
-    n = len(answerable) or 1
-    summary = {
-        "questions": len(rows),
-        "k": k,
-        "hit@1": round(sum(r["rank"] == 1 for r in answerable) / n, 3),
-        f"hit@{k}": round(sum(r["rank"] is not None for r in answerable) / n, 3),
-        "mrr": round(sum(1 / r["rank"] for r in answerable if r["rank"]) / n, 3),
-        "answered_with_source": round(sum(r["grounded"] for r in answerable) / n, 3),
-        "abstained_when_out_of_scope": round(
-            sum(not r["grounded"] for r in out_of_scope) / (len(out_of_scope) or 1), 3
-        ),
-        "pass_rate": round(sum(r["pass"] for r in rows) / len(rows), 3),
-    }
-    return {"summary": summary, "rows": rows}
+def print_summaries(summaries: dict[str, dict[str, Any]]) -> None:
+    keys = list(summaries["all"])
+    print(f"{'':>28}  " + "  ".join(f"{name:>6}" for name in summaries))
+    for key in keys:
+        print(f"{key:>28}: " + "  ".join(f"{s[key]:>6}" for s in summaries.values()))
 
 
 def main() -> int:
@@ -69,6 +34,9 @@ def main() -> int:
     parser.add_argument("--k", type=int, default=None)
     parser.add_argument("--out", type=Path, default=Path("evals/results/latest.json"))
     parser.add_argument("--min-pass-rate", type=float, default=None, help="exit 1 if below (for CI)")
+    parser.add_argument(
+        "--calibrate", action="store_true", help="choose the threshold on the tune split, report on test"
+    )
     args = parser.parse_args()
 
     settings = get_settings()
@@ -77,26 +45,50 @@ def main() -> int:
         print("Index is empty. Run: uv run grounded-rag ingest data/raw/fastapi --reset", file=sys.stderr)
         return 2
 
-    report = evaluate(pipeline, load_golden(args.golden), args.k or settings.top_k)
+    k = args.k or settings.top_k
+    threshold = settings.effective_min_score
+    rows = score(pipeline, load_golden(args.golden), k)
+    report: dict[str, Any] = {}
+    if args.calibrate:
+        cal = calibrate(rows)
+        threshold = cal.threshold
+        rows = at_threshold(rows, threshold)
+        report["calibration"] = {
+            "threshold": cal.threshold,
+            "range": [round(cal.low, 4), round(cal.high, 4)],
+            "tune_pass_rate": cal.tune_pass_rate,
+            "previous_threshold": settings.effective_min_score,
+        }
+
+    summaries = {"all": summarize(rows, k)}
+    for split in SPLITS:
+        summaries[split] = summarize([r for r in rows if r["split"] == split], k)
+    report["summary"] = summaries
     report["config"] = {
         "embedder": settings.embedder,
         "embedding_model": settings.embedding_model if settings.embedder == "fastembed" else None,
         "llm_provider": settings.llm_provider,
         "chunk_size": settings.chunk_size,
         "chunk_overlap": settings.chunk_overlap,
-        "min_score": settings.effective_min_score,
+        "min_score": threshold,
     }
+    report["rows"] = rows
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    for row in report["rows"]:
+    for row in rows:
         mark = "PASS" if row["pass"] else "FAIL"
-        print(f"{mark}  {row['id']}  rank={row['rank']}  score={row['top_score']}  {row['question']}")
+        score_text = f"{row['top_score']:.4f}" if row["top_score"] is not None else "-"
+        where = f"{row['id']}  {row['split']:<4}  rank={row['rank']}  score={score_text}"
+        print(f"{mark}  {where}  {row['question']}")
     print()
-    for key, value in report["summary"].items():
-        print(f"{key:>28}: {value}")
+    if args.calibrate:
+        c = report["calibration"]
+        print(f"Calibrated threshold: {c['threshold']} (same tune result anywhere in {c['range']})")
+        print(f"Configured threshold was {c['previous_threshold']}. Set RAG_MIN_SCORE or update config.py.\n")
+    print_summaries(summaries)
 
-    if args.min_pass_rate is not None and report["summary"]["pass_rate"] < args.min_pass_rate:
+    if args.min_pass_rate is not None and summaries["all"]["pass_rate"] < args.min_pass_rate:
         return 1
     return 0
 

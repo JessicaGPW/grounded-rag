@@ -1,0 +1,444 @@
+{
+  "summary": {
+    "all": {
+      "questions": 40,
+      "k": 5,
+      "hit@1": 0.844,
+      "hit@5": 1.0,
+      "mrr": 0.911,
+      "answered_with_source": 1.0,
+      "abstained_when_out_of_scope": 1.0,
+      "pass_rate": 1.0
+    },
+    "tune": {
+      "questions": 20,
+      "k": 5,
+      "hit@1": 0.812,
+      "hit@5": 1.0,
+      "mrr": 0.896,
+      "answered_with_source": 1.0,
+      "abstained_when_out_of_scope": 1.0,
+      "pass_rate": 1.0
+    },
+    "test": {
+      "questions": 20,
+      "k": 5,
+      "hit@1": 0.875,
+      "hit@5": 1.0,
+      "mrr": 0.927,
+      "answered_with_source": 1.0,
+      "abstained_when_out_of_scope": 1.0,
+      "pass_rate": 1.0
+    }
+  },
+  "config": {
+    "embedder": "fastembed",
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "llm_provider": "none",
+    "chunk_size": 1200,
+    "chunk_overlap": 150,
+    "min_score": 0.677
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "split": "tune",
+      "question": "How do I return a 404 error when an item does not exist?",
+      "expected_source": "tutorial/handling-errors.md",
+      "rank": 1,
+      "top_score": 0.7229,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q02",
+      "split": "test",
+      "question": "How can I add custom headers to an HTTP error response?",
+      "expected_source": "tutorial/handling-errors.md",
+      "rank": 1,
+      "top_score": 0.8385,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q03",
+      "split": "tune",
+      "question": "How do I receive uploaded files in a path operation?",
+      "expected_source": "tutorial/request-files.md",
+      "rank": 1,
+      "top_score": 0.7646,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q04",
+      "split": "test",
+      "question": "How do I accept multiple file uploads at the same time?",
+      "expected_source": "tutorial/request-files.md",
+      "rank": 1,
+      "top_score": 0.804,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q05",
+      "split": "tune",
+      "question": "Why do I need python-multipart to receive form fields?",
+      "expected_source": "tutorial/request-forms.md",
+      "rank": 2,
+      "top_score": 0.8229,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q06",
+      "split": "test",
+      "question": "How do I declare a request body with a Pydantic model?",
+      "expected_source": "tutorial/body.md",
+      "rank": 2,
+      "top_score": 0.836,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q07",
+      "split": "tune",
+      "question": "How do I do a partial update with PATCH so unset fields are not overwritten?",
+      "expected_source": "tutorial/body-updates.md",
+      "rank": 1,
+      "top_score": 0.7921,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q08",
+      "split": "test",
+      "question": "How do I split a big application into multiple files with routers?",
+      "expected_source": "tutorial/bigger-applications.md",
+      "rank": 1,
+      "top_score": 0.7658,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q09",
+      "split": "tune",
+      "question": "How do I write tests for my FastAPI app?",
+      "expected_source": "tutorial/testing.md",
+      "rank": 1,
+      "top_score": 0.8145,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q10",
+      "split": "test",
+      "question": "How do I allow requests from a frontend running on another origin?",
+      "expected_source": "tutorial/cors.md",
+      "rank": 1,
+      "top_score": 0.8063,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q11",
+      "split": "tune",
+      "question": "How do I run a task after returning the response, like sending an email?",
+      "expected_source": "tutorial/background-tasks.md",
+      "rank": 1,
+      "top_score": 0.7865,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q12",
+      "split": "test",
+      "question": "How do I serve static files such as images and CSS?",
+      "expected_source": "tutorial/static-files.md",
+      "rank": 1,
+      "top_score": 0.7562,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q13",
+      "split": "tune",
+      "question": "How do I filter the output data with a response model?",
+      "expected_source": "tutorial/response-model.md",
+      "rank": 1,
+      "top_score": 0.7566,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q14",
+      "split": "test",
+      "question": "How do I add a minimum and maximum length validation to a query parameter?",
+      "expected_source": "tutorial/query-params-str-validations.md",
+      "rank": 1,
+      "top_score": 0.8393,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q15",
+      "split": "tune",
+      "question": "How do I use a dependency with yield to open and close a database session?",
+      "expected_source": "tutorial/dependencies/dependencies-with-yield.md",
+      "rank": 1,
+      "top_score": 0.8265,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q16",
+      "split": "test",
+      "question": "How can I use a class as a dependency?",
+      "expected_source": "tutorial/dependencies/classes-as-dependencies.md",
+      "rank": 1,
+      "top_score": 0.7865,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q17",
+      "split": "tune",
+      "question": "How do I hash passwords and create JWT tokens for OAuth2?",
+      "expected_source": "tutorial/security/oauth2-jwt.md",
+      "rank": 1,
+      "top_score": 0.8454,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q18",
+      "split": "test",
+      "question": "How do I mark a path operation as deprecated?",
+      "expected_source": "tutorial/path-operation-configuration.md",
+      "rank": 1,
+      "top_score": 0.8679,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q19",
+      "split": "tune",
+      "question": "What is the capital of Australia?",
+      "expected_source": null,
+      "rank": null,
+      "top_score": 0.4878,
+      "grounded": false,
+      "pass": true
+    },
+    {
+      "id": "q20",
+      "split": "test",
+      "question": "How do I train a neural network with PyTorch on a GPU?",
+      "expected_source": null,
+      "rank": null,
+      "top_score": 0.6066,
+      "grounded": false,
+      "pass": true
+    },
+    {
+      "id": "q21",
+      "split": "tune",
+      "question": "How do I add a middleware that adds a header with the processing time to every response?",
+      "expected_source": "tutorial/middleware.md",
+      "rank": 1,
+      "top_score": 0.7933,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q22",
+      "split": "test",
+      "question": "How do I return status code 201 from an endpoint that creates an item?",
+      "expected_source": "tutorial/response-status-code.md",
+      "rank": 1,
+      "top_score": 0.7416,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q23",
+      "split": "tune",
+      "question": "How do I restrict a path parameter to a fixed set of predefined values?",
+      "expected_source": "tutorial/path-params.md",
+      "rank": 1,
+      "top_score": 0.7868,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q24",
+      "split": "test",
+      "question": "How do I read a cookie value in a path operation?",
+      "expected_source": "tutorial/cookie-params.md",
+      "rank": 1,
+      "top_score": 0.8041,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q25",
+      "split": "tune",
+      "question": "Why are underscores in header parameter names converted to hyphens?",
+      "expected_source": "tutorial/header-params.md",
+      "rank": 2,
+      "top_score": 0.8424,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q26",
+      "split": "test",
+      "question": "How do I convert a Pydantic model into JSON-compatible data before storing it?",
+      "expected_source": "tutorial/encoder.md",
+      "rank": 3,
+      "top_score": 0.8433,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q27",
+      "split": "tune",
+      "question": "How do I use a SQL database with SQLModel in FastAPI?",
+      "expected_source": "tutorial/sql-databases.md",
+      "rank": 1,
+      "top_score": 0.8451,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q28",
+      "split": "test",
+      "question": "How do I stream server-sent events to the client?",
+      "expected_source": "tutorial/server-sent-events.md",
+      "rank": 1,
+      "top_score": 0.8511,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q29",
+      "split": "tune",
+      "question": "How do I add dependencies that apply to the whole application?",
+      "expected_source": "tutorial/dependencies/global-dependencies.md",
+      "rank": 3,
+      "top_score": 0.7638,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q30",
+      "split": "test",
+      "question": "How do I set the title, description and version of my API in the OpenAPI docs?",
+      "expected_source": "tutorial/metadata.md",
+      "rank": 1,
+      "top_score": 0.8129,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q31",
+      "split": "tune",
+      "question": "How do I add example data to the JSON schema of a model?",
+      "expected_source": "tutorial/schema-extra-example.md",
+      "rank": 1,
+      "top_score": 0.8312,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q32",
+      "split": "test",
+      "question": "How do I validate that a numeric path parameter is greater than or equal to 1?",
+      "expected_source": "tutorial/path-params-numeric-validations.md",
+      "rank": 1,
+      "top_score": 0.8663,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q33",
+      "split": "tune",
+      "question": "How do I get the current user from the token inside a dependency?",
+      "expected_source": "tutorial/security/get-current-user.md",
+      "rank": 1,
+      "top_score": 0.8159,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q34",
+      "split": "test",
+      "question": "How do I run uvicorn from inside my code so I can use a debugger?",
+      "expected_source": "tutorial/debugging.md",
+      "rank": 1,
+      "top_score": 0.857,
+      "grounded": true,
+      "pass": true
+    },
+    {
+      "id": "q35",
+      "split": "tune",
+      "question": "What is a good recipe for chocolate cake?",
+      "expected_source": null,
+      "rank": null,
+      "top_score": 0.4818,
+      "grounded": false,
+      "pass": true
+    },
+    {
+      "id": "q36",
+      "split": "test",
+      "question": "How do I configure a Kubernetes Horizontal Pod Autoscaler?",
+      "expected_source": null,
+      "rank": null,
+      "top_score": 0.664,
+      "grounded": false,
+      "pass": true
+    },
+    {
+      "id": "q37",
+      "split": "tune",
+      "question": "How do I build a mobile app with Flutter?",
+      "expected_source": null,
+      "rank": null,
+      "top_score": 0.6311,
+      "grounded": false,
+      "pass": true
+    },
+    {
+      "id": "q38",
+      "split": "test",
+      "question": "Who won the FIFA World Cup in 2014?",
+      "expected_source": null,
+      "rank": null,
+      "top_score": 0.4504,
+      "grounded": false,
+      "pass": true
+    },
+    {
+      "id": "q39",
+      "split": "tune",
+      "question": "How do I create a pivot table in Excel?",
+      "expected_source": null,
+      "rank": null,
+      "top_score": 0.5945,
+      "grounded": false,
+      "pass": true
+    },
+    {
+      "id": "q40",
+      "split": "test",
+      "question": "How do I set up a replica set in MongoDB?",
+      "expected_source": null,
+      "rank": null,
+      "top_score": 0.6526,
+      "grounded": false,
+      "pass": true
+    }
+  ]
+}
