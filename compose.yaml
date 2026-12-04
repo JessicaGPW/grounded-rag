@@ -1,0 +1,37 @@
+# grounded-rag with Docker. See "Run with Docker" in the README.
+#   docker compose run --rm ingest    # download the demo corpus and build the index (once)
+#   docker compose up -d api          # API + interactive docs at http://localhost:8000/docs
+name: grounded-rag
+
+x-hardening: &hardening
+  image: grounded-rag:local
+  build: .
+  user: "10001:10001"
+  read_only: true # only the index volume and /tmp are writable
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs: [/tmp]
+  volumes:
+    - index:/data
+
+services:
+  api:
+    <<: *hardening
+    environment:
+      RAG_LLM_PROVIDER: ${RAG_LLM_PROVIDER:-none}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    # Published on localhost only: other machines on your network cannot reach it.
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  ingest:
+    <<: *hardening
+    profiles: [setup] # not started by `docker compose up`; run it with `docker compose run --rm ingest`
+    command:
+      - sh
+      - -c
+      - python scripts/fetch_fastapi_docs.py --out /tmp/fastapi && grounded-rag ingest /tmp/fastapi --reset
+    tmpfs: ["/tmp:size=64m"] # the corpus is downloaded here and discarded after indexing
+
+volumes:
+  index:

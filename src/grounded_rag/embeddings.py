@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
 import re
 from typing import Protocol
 
@@ -20,6 +21,8 @@ class FastEmbedEmbedder:
     """Local ONNX embedding model via fastembed. No API key, no GPU."""
 
     def __init__(self, model_name: str) -> None:
+        # onnxruntime (under fastembed) can send usage telemetry to Microsoft. Off unless the user opts in.
+        os.environ.setdefault("ORT_DISABLE_TELEMETRY", "1")
         from fastembed import TextEmbedding
 
         self._model = TextEmbedding(model_name)

@@ -1,0 +1,14 @@
+# Only what the image needs is sent to the build. Never local data, secrets or caches.
+.git
+.github
+.venv
+.env
+.cache
+data
+tests
+evals/results
+**/__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+social-preview*
