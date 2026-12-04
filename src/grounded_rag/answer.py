@@ -8,8 +8,9 @@ Rules for every answerer:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 from grounded_rag.config import Settings
 from grounded_rag.store import Hit
@@ -63,10 +64,12 @@ def format_passages(hits: list[Hit]) -> str:
 class AnthropicAnswerer:
     """Generate the answer with Claude. Needs ANTHROPIC_API_KEY in the environment."""
 
-    def __init__(self, model: str, max_tokens: int, min_score: float) -> None:
-        from anthropic import Anthropic
+    def __init__(self, model: str, max_tokens: int, min_score: float, client: Any = None) -> None:
+        if client is None:  # tests pass a fake client, so they need neither the extra nor a key
+            from anthropic import Anthropic
 
-        self._client = Anthropic()
+            client = Anthropic()
+        self._client = client
         self.model = model
         self.max_tokens = max_tokens
         self.min_score = min_score
@@ -87,8 +90,21 @@ class AnthropicAnswerer:
             ],
         )
         text = "".join(block.text for block in message.content if block.type == "text").strip()
-        grounded = not text.startswith("I don't know")
-        return Answer(text, relevant if grounded else [], grounded=grounded)
+        if text.startswith("I don't know"):
+            return Answer(IDK, [], grounded=False)
+        cited = cited_passages(text, relevant)
+        if not cited:  # an answer that cites nothing cannot be traced back to the docs
+            return Answer(IDK, [], grounded=False)
+        return Answer(text, cited, grounded=True)
+
+
+_CITATION = re.compile(r"\[(\d+)\]")
+
+
+def cited_passages(text: str, hits: list[Hit]) -> list[Hit]:
+    """Return the passages cited as [n], in order of first citation. Invalid numbers are ignored."""
+    numbers = dict.fromkeys(int(n) for n in _CITATION.findall(text))
+    return [hits[n - 1] for n in numbers if 1 <= n <= len(hits)]
 
 
 def build_answerer(settings: Settings) -> Answerer:

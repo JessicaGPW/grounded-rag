@@ -29,16 +29,17 @@ class Settings(BaseSettings):
 
     # "none" answers with the retrieved passages only (no API key needed).
     llm_provider: Literal["none", "anthropic"] = "none"
-    anthropic_model: str = "claude-sonnet-4-5"
+    anthropic_model: str = "claude-sonnet-5-5"
     max_answer_tokens: int = 700
 
     @property
     def effective_min_score(self) -> float:
         if self.min_score is not None:
             return self.min_score
-        # hash: calibrated on the FastAPI golden set (see evals/results).
-        # fastembed: a starting point, not calibrated yet.
-        return {"hash": 0.15, "fastembed": 0.5}[self.embedder]
+        # Both chosen with `evals/run_evals.py --calibrate` on the tune split of the FastAPI
+        # golden set and checked on the test split (see evals/results). Recalibrate after
+        # changing the corpus, the chunking or the embedding model.
+        return {"hash": 0.2042, "fastembed": 0.677}[self.embedder]
 
     @property
     def chroma_dir(self) -> Path:

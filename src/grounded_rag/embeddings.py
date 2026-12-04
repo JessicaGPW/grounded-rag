@@ -28,7 +28,8 @@ class FastEmbedEmbedder:
         return [vec.tolist() for vec in self._model.passage_embed(texts)]
 
     def embed_query(self, text: str) -> list[float]:
-        return next(iter(self._model.query_embed(text))).tolist()
+        vector: list[float] = next(iter(self._model.query_embed(text))).tolist()
+        return vector
 
 
 _TOKEN = re.compile(r"[a-z0-9_]+")

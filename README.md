@@ -12,9 +12,9 @@ Day 1 of the build. What works today:
 - [x] Local embeddings (no API key) and a persistent vector store
 - [x] `POST /search` and `POST /ask` with sources, plus `GET /health`
 - [x] "I don't know" below a similarity threshold
-- [x] Golden set of 20 questions (18 answerable + 2 out of scope) and an eval runner
-- [x] Tests and CI (lint, tests, evals)
-- [ ] LLM-generated answers with citations (code is in place, needs an API key to turn on)
+- [x] Golden set of 40 questions (32 answerable + 8 out of scope) with a tune/test split, an eval runner and threshold calibration
+- [x] Tests and CI (lint, strict typing, tests, dependency audit, evals on the default embedder)
+- [ ] LLM-generated answers with citations (code and offline tests are in place; not yet run against the real API)
 - [ ] Re-ranking step on top of retrieval
 - [ ] Agent that can say "I need more context" and search again
 - [ ] React + TypeScript front end
@@ -31,9 +31,9 @@ question ──> embed ──> top-k search ──> score ≥ threshold? ──�
                                   "I don't know"      answer + sources
 ```
 
-- **Answerers.** `none` (default) returns the best passage verbatim with its source, so the whole pipeline runs without any key. `anthropic` asks Claude to answer *only* from the numbered passages and cite them.
-- **Embedders.** `fastembed` runs `BAAI/bge-small-en-v1.5` locally (ONNX, CPU). `hash` is a dependency-free lexical baseline used in tests and CI so results are reproducible everywhere.
-- **The threshold** (`RAG_MIN_SCORE`) is the main knob between "answers too much" and "refuses too much", so it is set per embedder and tuned with the evals, not by feel.
+- **Answerers.** `none` (default) returns the best passage verbatim with its source, so the whole pipeline runs without any key. `anthropic` asks Claude to answer *only* from the numbered passages and cite them. Only the passages it cites are returned as sources, and an answer without a valid citation is replaced by "I don't know".
+- **Embedders.** `fastembed` runs `BAAI/bge-small-en-v1.5` locally (ONNX, CPU) and is what CI evaluates. `hash` is a dependency-free lexical baseline used by the unit tests and as a point of comparison.
+- **The threshold** (`RAG_MIN_SCORE`) is the main knob between "answers too much" and "refuses too much", so it is set per embedder and calibrated with the evals, not by feel.
 
 ## Quickstart
 
@@ -41,7 +41,7 @@ Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
-uv run python scripts/fetch_fastapi_docs.py          # downloads 51 tutorial pages (pinned release)
+uv run python scripts/fetch_fastapi_docs.py          # 51 tutorial pages + the code they include (pinned release)
 uv run grounded-rag ingest data/raw/fastapi --reset
 uv run grounded-rag ask "How do I return a 404 when an item does not exist?"
 uv run fastapi dev src/grounded_rag/api.py           # API + interactive docs at /docs
@@ -59,33 +59,37 @@ Switching embedders requires re-ingesting with `--reset`; the store refuses to m
 ## Evals
 
 ```bash
-uv run python evals/run_evals.py
+uv run python evals/run_evals.py               # score with the configured threshold
+uv run python evals/run_evals.py --calibrate   # choose the threshold on "tune", report it on "test"
 ```
 
-[`evals/golden_set.jsonl`](evals/golden_set.jsonl) has 20 questions written from the docs, each with the source that should answer it. Two questions are deliberately out of scope (geography, PyTorch) and must get "I don't know". Per question the runner checks:
+[`evals/golden_set.jsonl`](evals/golden_set.jsonl) has 40 questions written from the docs, each with the source that should answer it. Eight are deliberately out of scope (cooking, geography, PyTorch, Kubernetes, MongoDB...) and must get "I don't know". Per question the runner checks:
 
 - **retrieval**: is the expected source in the top-k, and at which rank (hit@1, hit@k, MRR)
 - **grounding**: is the answer marked grounded and returned with sources
 - **abstention**: does the app refuse out-of-scope questions
 
-### Baseline (2026-10-16, `hash` embedder, k=5, extractive answerer)
+The questions are split in half. **tune** (16 answerable + 4 out of scope) is the only half used to choose the threshold. **test** (same mix) is only used to report how that threshold does on questions it never saw. `--calibrate` picks the middle of the widest score gap that passes the most tune questions.
 
-| Metric | Value |
-|---|---|
-| hit@1 | 0.833 |
-| hit@5 | 1.000 |
-| MRR | 0.903 |
-| Answered with source | 1.000 |
-| Abstained when out of scope | 1.000 |
+### Results (2026-12-04, k=5, extractive answerer)
 
-Honest notes on this baseline:
+| Metric | `fastembed`, test split | `fastembed`, all 40 | `hash`, all 40 |
+|---|---|---|---|
+| Threshold (calibrated on tune) | 0.677 | 0.677 | 0.2042 |
+| hit@1 | 0.875 | 0.844 | 0.719 |
+| hit@5 | 1.000 | 1.000 | 0.938 |
+| MRR | 0.927 | 0.911 | 0.814 |
+| Answered with source | 1.000 | 1.000 | 0.938 |
+| Abstained when out of scope | 1.000 | 1.000 | 0.875 |
 
-- The threshold for `hash` (0.15) was tuned on this same set, so these numbers are optimistic. The margin is thin: the weakest in-scope question scored 0.158 and the strongest out-of-scope one 0.138. More questions, and a held-out split, come next.
-- With the first threshold I tried (0.35), retrieval was already at hit@5 = 1.0, but only 6 of 18 answerable questions were answered. The pipeline found the right page and then refused to use it. That is exactly the kind of regression that vibe-checking three questions would miss.
-- The FastAPI docs pull code examples from separate files (`{* docs_src/... *}`). The loader drops those includes for now, so chunks contain the explanations but not the code.
-- The `fastembed` threshold (0.5) is a starting point and has not been calibrated yet.
+Honest notes:
 
-Full results: [`evals/results/`](evals/results/).
+- The margin on the test split is small on the refusal side: the closest out-of-scope question (Kubernetes) scored 0.664, just under the 0.677 threshold, while the weakest answerable one scored 0.742. One more near-miss question could flip it.
+- The FastAPI docs pull their code examples from separate files (`{* docs_src/... *}`). The loader now inlines them. That helped `fastembed` (hit@1 0.833 → 0.889 and hit@5 0.944 → 1.0 on the first 20 questions) and hurt `hash`, whose word counts get noisy with code. CI evaluates `fastembed`, the default.
+- Before this, the `hash` threshold (0.15) had been tuned on the same 20 questions it was scored on, and `fastembed` had never been calibrated. With 0.5 it answered the PyTorch question; the calibrated value refuses it.
+- With the first threshold I tried on day 1 (0.35), retrieval was already at hit@5 = 1.0, but only 6 of 18 answerable questions were answered. The pipeline found the right page and then refused to use it. That is exactly the kind of regression that vibe-checking three questions would miss.
+
+Full results: [`evals/results/`](evals/results/) (the day 1 baseline is kept for comparison).
 
 ## Project layout
 
@@ -97,11 +101,12 @@ src/grounded_rag/
   store.py         Chroma collection with cosine similarity
   answer.py        extractive and Claude answerers, "I don't know" rule
   pipeline.py      ingest / search / ask
+  evaluation.py    golden set scoring and threshold calibration
   api.py           FastAPI app
   cli.py           grounded-rag ingest | ask
 evals/             golden set, runner, results
 scripts/           corpus download
-tests/             unit + API tests (offline, hashing embedder)
+tests/             unit + API tests (offline: hashing embedder, fake Claude client)
 ```
 
 ## License

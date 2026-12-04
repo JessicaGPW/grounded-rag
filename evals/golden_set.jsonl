@@ -1,20 +1,40 @@
-{"id": "q01", "question": "How do I return a 404 error when an item does not exist?", "expected_source": "tutorial/handling-errors.md", "must_contain": "HTTPException"}
-{"id": "q02", "question": "How can I add custom headers to an HTTP error response?", "expected_source": "tutorial/handling-errors.md", "must_contain": "headers"}
-{"id": "q03", "question": "How do I receive uploaded files in a path operation?", "expected_source": "tutorial/request-files.md", "must_contain": "UploadFile"}
-{"id": "q04", "question": "How do I accept multiple file uploads at the same time?", "expected_source": "tutorial/request-files.md", "must_contain": "list"}
-{"id": "q05", "question": "Why do I need python-multipart to receive form fields?", "expected_source": "tutorial/request-forms.md", "must_contain": "python-multipart"}
-{"id": "q06", "question": "How do I declare a request body with a Pydantic model?", "expected_source": "tutorial/body.md", "must_contain": "BaseModel"}
-{"id": "q07", "question": "How do I do a partial update with PATCH so unset fields are not overwritten?", "expected_source": "tutorial/body-updates.md", "must_contain": "exclude_unset"}
-{"id": "q08", "question": "How do I split a big application into multiple files with routers?", "expected_source": "tutorial/bigger-applications.md", "must_contain": "APIRouter"}
-{"id": "q09", "question": "How do I write tests for my FastAPI app?", "expected_source": "tutorial/testing.md", "must_contain": "TestClient"}
-{"id": "q10", "question": "How do I allow requests from a frontend running on another origin?", "expected_source": "tutorial/cors.md", "must_contain": "CORSMiddleware"}
-{"id": "q11", "question": "How do I run a task after returning the response, like sending an email?", "expected_source": "tutorial/background-tasks.md", "must_contain": "BackgroundTasks"}
-{"id": "q12", "question": "How do I serve static files such as images and CSS?", "expected_source": "tutorial/static-files.md", "must_contain": "StaticFiles"}
-{"id": "q13", "question": "How do I filter the output data with a response model?", "expected_source": "tutorial/response-model.md", "must_contain": "response_model"}
-{"id": "q14", "question": "How do I add a minimum and maximum length validation to a query parameter?", "expected_source": "tutorial/query-params-str-validations.md", "must_contain": "max_length"}
-{"id": "q15", "question": "How do I use a dependency with yield to open and close a database session?", "expected_source": "tutorial/dependencies/dependencies-with-yield.md", "must_contain": "yield"}
-{"id": "q16", "question": "How can I use a class as a dependency?", "expected_source": "tutorial/dependencies/classes-as-dependencies.md", "must_contain": "class"}
-{"id": "q17", "question": "How do I hash passwords and create JWT tokens for OAuth2?", "expected_source": "tutorial/security/oauth2-jwt.md", "must_contain": "JWT"}
-{"id": "q18", "question": "How do I mark a path operation as deprecated?", "expected_source": "tutorial/path-operation-configuration.md", "must_contain": "deprecated"}
-{"id": "q19", "question": "What is the capital of Australia?", "expected_source": null, "must_contain": null}
-{"id": "q20", "question": "How do I train a neural network with PyTorch on a GPU?", "expected_source": null, "must_contain": null}
+{"id": "q01", "question": "How do I return a 404 error when an item does not exist?", "expected_source": "tutorial/handling-errors.md", "must_contain": "HTTPException", "split": "tune"}
+{"id": "q02", "question": "How can I add custom headers to an HTTP error response?", "expected_source": "tutorial/handling-errors.md", "must_contain": "headers", "split": "test"}
+{"id": "q03", "question": "How do I receive uploaded files in a path operation?", "expected_source": "tutorial/request-files.md", "must_contain": "UploadFile", "split": "tune"}
+{"id": "q04", "question": "How do I accept multiple file uploads at the same time?", "expected_source": "tutorial/request-files.md", "must_contain": "list", "split": "test"}
+{"id": "q05", "question": "Why do I need python-multipart to receive form fields?", "expected_source": "tutorial/request-forms.md", "must_contain": "python-multipart", "split": "tune"}
+{"id": "q06", "question": "How do I declare a request body with a Pydantic model?", "expected_source": "tutorial/body.md", "must_contain": "BaseModel", "split": "test"}
+{"id": "q07", "question": "How do I do a partial update with PATCH so unset fields are not overwritten?", "expected_source": "tutorial/body-updates.md", "must_contain": "exclude_unset", "split": "tune"}
+{"id": "q08", "question": "How do I split a big application into multiple files with routers?", "expected_source": "tutorial/bigger-applications.md", "must_contain": "APIRouter", "split": "test"}
+{"id": "q09", "question": "How do I write tests for my FastAPI app?", "expected_source": "tutorial/testing.md", "must_contain": "TestClient", "split": "tune"}
+{"id": "q10", "question": "How do I allow requests from a frontend running on another origin?", "expected_source": "tutorial/cors.md", "must_contain": "CORSMiddleware", "split": "test"}
+{"id": "q11", "question": "How do I run a task after returning the response, like sending an email?", "expected_source": "tutorial/background-tasks.md", "must_contain": "BackgroundTasks", "split": "tune"}
+{"id": "q12", "question": "How do I serve static files such as images and CSS?", "expected_source": "tutorial/static-files.md", "must_contain": "StaticFiles", "split": "test"}
+{"id": "q13", "question": "How do I filter the output data with a response model?", "expected_source": "tutorial/response-model.md", "must_contain": "response_model", "split": "tune"}
+{"id": "q14", "question": "How do I add a minimum and maximum length validation to a query parameter?", "expected_source": "tutorial/query-params-str-validations.md", "must_contain": "max_length", "split": "test"}
+{"id": "q15", "question": "How do I use a dependency with yield to open and close a database session?", "expected_source": "tutorial/dependencies/dependencies-with-yield.md", "must_contain": "yield", "split": "tune"}
+{"id": "q16", "question": "How can I use a class as a dependency?", "expected_source": "tutorial/dependencies/classes-as-dependencies.md", "must_contain": "class", "split": "test"}
+{"id": "q17", "question": "How do I hash passwords and create JWT tokens for OAuth2?", "expected_source": "tutorial/security/oauth2-jwt.md", "must_contain": "JWT", "split": "tune"}
+{"id": "q18", "question": "How do I mark a path operation as deprecated?", "expected_source": "tutorial/path-operation-configuration.md", "must_contain": "deprecated", "split": "test"}
+{"id": "q19", "question": "What is the capital of Australia?", "expected_source": null, "must_contain": null, "split": "tune"}
+{"id": "q20", "question": "How do I train a neural network with PyTorch on a GPU?", "expected_source": null, "must_contain": null, "split": "test"}
+{"id": "q21", "question": "How do I add a middleware that adds a header with the processing time to every response?", "expected_source": "tutorial/middleware.md", "must_contain": "X-Process-Time", "split": "tune"}
+{"id": "q22", "question": "How do I return status code 201 from an endpoint that creates an item?", "expected_source": "tutorial/response-status-code.md", "must_contain": "status_code", "split": "test"}
+{"id": "q23", "question": "How do I restrict a path parameter to a fixed set of predefined values?", "expected_source": "tutorial/path-params.md", "must_contain": "Enum", "split": "tune"}
+{"id": "q24", "question": "How do I read a cookie value in a path operation?", "expected_source": "tutorial/cookie-params.md", "must_contain": "Cookie", "split": "test"}
+{"id": "q25", "question": "Why are underscores in header parameter names converted to hyphens?", "expected_source": "tutorial/header-params.md", "must_contain": "convert_underscores", "split": "tune"}
+{"id": "q26", "question": "How do I convert a Pydantic model into JSON-compatible data before storing it?", "expected_source": "tutorial/encoder.md", "must_contain": "jsonable_encoder", "split": "test"}
+{"id": "q27", "question": "How do I use a SQL database with SQLModel in FastAPI?", "expected_source": "tutorial/sql-databases.md", "must_contain": "SQLModel", "split": "tune"}
+{"id": "q28", "question": "How do I stream server-sent events to the client?", "expected_source": "tutorial/server-sent-events.md", "must_contain": "EventSourceResponse", "split": "test"}
+{"id": "q29", "question": "How do I add dependencies that apply to the whole application?", "expected_source": "tutorial/dependencies/global-dependencies.md", "must_contain": "dependencies", "split": "tune"}
+{"id": "q30", "question": "How do I set the title, description and version of my API in the OpenAPI docs?", "expected_source": "tutorial/metadata.md", "must_contain": "version", "split": "test"}
+{"id": "q31", "question": "How do I add example data to the JSON schema of a model?", "expected_source": "tutorial/schema-extra-example.md", "must_contain": "examples", "split": "tune"}
+{"id": "q32", "question": "How do I validate that a numeric path parameter is greater than or equal to 1?", "expected_source": "tutorial/path-params-numeric-validations.md", "must_contain": "ge", "split": "test"}
+{"id": "q33", "question": "How do I get the current user from the token inside a dependency?", "expected_source": "tutorial/security/get-current-user.md", "must_contain": "get_current_user", "split": "tune"}
+{"id": "q34", "question": "How do I run uvicorn from inside my code so I can use a debugger?", "expected_source": "tutorial/debugging.md", "must_contain": "__main__", "split": "test"}
+{"id": "q35", "question": "What is a good recipe for chocolate cake?", "expected_source": null, "split": "tune"}
+{"id": "q36", "question": "How do I configure a Kubernetes Horizontal Pod Autoscaler?", "expected_source": null, "split": "test"}
+{"id": "q37", "question": "How do I build a mobile app with Flutter?", "expected_source": null, "split": "tune"}
+{"id": "q38", "question": "Who won the FIFA World Cup in 2014?", "expected_source": null, "split": "test"}
+{"id": "q39", "question": "How do I create a pivot table in Excel?", "expected_source": null, "split": "tune"}
+{"id": "q40", "question": "How do I set up a replica set in MongoDB?", "expected_source": null, "split": "test"}
