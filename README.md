@@ -14,6 +14,7 @@ Day 1 of the build. What works today:
 - [x] "I don't know" below a similarity threshold
 - [x] Golden set of 40 questions (32 answerable + 8 out of scope) with a tune/test split, an eval runner and threshold calibration
 - [x] Tests and CI (lint, strict typing, tests, dependency audit, evals on the default embedder)
+- [x] Hardened Docker image and Compose file (offline API, non-root, read-only), tested end to end in CI
 - [ ] LLM-generated answers with citations (code and offline tests are in place; not yet run against the real API)
 - [ ] Re-ranking step on top of retrieval
 - [ ] Agent that can say "I need more context" and search again
@@ -55,6 +56,25 @@ curl -X POST localhost:8000/ask -H 'content-type: application/json' \
 Configuration lives in environment variables (see [`.env.example`](.env.example)). To generate answers with Claude, set `RAG_LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY`, and install the extra: `uv sync --extra anthropic`.
 
 Switching embedders requires re-ingesting with `--reset`; the store refuses to mix vectors from different models.
+
+onnxruntime (used by fastembed) can send usage telemetry to Microsoft. The app turns it off with `ORT_DISABLE_TELEMETRY=1` unless you set that variable yourself. Chroma's telemetry is off too.
+
+## Run with Docker
+
+Requires Docker with Compose. No Python or uv needed on your machine.
+
+```bash
+docker compose run --rm ingest    # downloads the corpus and builds the index (once)
+docker compose up -d api          # API + interactive docs at http://localhost:8000/docs
+docker compose down               # stop (the index is kept in a named volume)
+```
+
+- The embedding model is baked into the image, so the API runs without internet access. CI runs the evals inside the image with `--network none`.
+- The container runs as a non-root user, with a read-only filesystem, all Linux capabilities dropped and `no-new-privileges`. Only the index volume and `/tmp` are writable.
+- The port is published on `127.0.0.1` only, so other machines on your network cannot reach it.
+- Base images are pinned by digest and dependencies are installed from `uv.lock`, which checks every package hash.
+- To answer with Claude, put `RAG_LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` in a `.env` file next to `compose.yaml`. The extra is already in the image. `.env` is never copied into the image.
+- The image is about 1 GB. Most of it is onnxruntime, the model and chromadb's dependencies (its Kubernetes client alone is ~120 MB, unused here but required by the package).
 
 ## Evals
 
