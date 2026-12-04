@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from grounded_rag import __version__
 from grounded_rag.config import get_settings
 from grounded_rag.pipeline import RagPipeline
+from grounded_rag.store import Hit
 
 app = FastAPI(
     title="grounded-rag",
@@ -50,12 +51,12 @@ class AskResponse(BaseModel):
     sources: list[Source]
 
 
-def _sources(hits) -> list[Source]:
+def _sources(hits: list[Hit]) -> list[Source]:
     return [Source(source=h.source, section=h.section, page=h.page, score=h.score, text=h.text) for h in hits]
 
 
 @app.get("/health")
-def health(pipeline: Pipeline) -> dict:
+def health(pipeline: Pipeline) -> dict[str, object]:
     s = pipeline.settings
     return {
         "status": "ok",

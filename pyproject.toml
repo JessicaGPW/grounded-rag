@@ -9,9 +9,9 @@ authors = [{ name = "Jessica Baptista" }]
 dependencies = [
     "chromadb>=1.5.9",
     "fastapi>=0.143.3",
-    "fastembed>=0.9.0",
+    "fastembed>=0.9.1",
     "pydantic-settings>=2.16.0",
-    "pypdf>=6.21.0",
+    "pypdf>=7.2.0",
     "uvicorn[standard]>=0.54.0",
 ]
 
@@ -23,9 +23,16 @@ anthropic = [
 [dependency-groups]
 dev = [
     "httpx2>=2.13.1",
+    "mypy>=2.4.1",
+    "pip-audit>=2.10.1",
     "pytest>=9.1.1",
     "ruff>=0.17.1",
 ]
+
+[tool.uv]
+# FastAPI's telemetry calls the opentelemetry 1.45 get_logger() signature, which 1.46 changed
+# (TypeError on every request). 1.45.2 already has the fix for GHSA-mf5v-w3w3-f6cg.
+constraint-dependencies = ["opentelemetry-api>=1.45.2,<1.46", "opentelemetry-sdk<1.46"]
 
 [project.scripts]
 grounded-rag = "grounded_rag.cli:main"
@@ -47,3 +54,11 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+files = ["src", "evals", "scripts"]
+
+[[tool.mypy.overrides]]
+module = ["anthropic", "fastembed"]  # anthropic is an optional extra; fastembed ships no type hints
+ignore_missing_imports = true
