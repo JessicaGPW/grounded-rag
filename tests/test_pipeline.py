@@ -36,5 +36,22 @@ def test_store_refuses_a_different_embedder(tmp_path):
     from grounded_rag.ingest.chunker import Chunk
 
     store.add([Chunk("1", "hello world", "a.md", "", {})])
+    other = VectorStore(tmp_path / "db", "guard", HashingEmbedder(), embedder_name="fastembed:x")
     with pytest.raises(RuntimeError, match="--reset"):
-        VectorStore(tmp_path / "db", "guard", HashingEmbedder(), embedder_name="fastembed:x")
+        other.search("hello")
+    with pytest.raises(RuntimeError, match="--reset"):
+        other.add([Chunk("2", "more", "b.md", "", {})])
+
+
+def test_reset_rebuilds_an_index_made_with_another_embedder(tmp_path):
+    from grounded_rag.ingest.chunker import Chunk
+
+    VectorStore(tmp_path / "db", "swap", HashingEmbedder(), embedder_name="hash").add(
+        [Chunk("1", "hello world", "a.md", "", {})]
+    )
+    other = VectorStore(tmp_path / "db", "swap", HashingEmbedder(), embedder_name="fastembed:x")
+    other.reset()  # what `ingest --reset` does; it used to fail before reaching this point
+    other.add([Chunk("2", "hello again", "b.md", "", {})])
+    assert [h.source for h in other.search("hello")] == ["b.md"]
+    reopened = VectorStore(tmp_path / "db", "swap", HashingEmbedder(), embedder_name="fastembed:x")
+    assert reopened.search("hello")[0].source == "b.md"
