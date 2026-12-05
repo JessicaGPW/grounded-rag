@@ -4,6 +4,10 @@
 
 ![grounded-rag](docs/img/social-preview.png)
 
+**See it run:** one question the docs answer (with sources), one they don't ("I don't know"), then the eval set.
+
+https://github.com/user-attachments/assets/92e22c69-781a-4574-bc76-e685009b884b
+
 Ask questions over a pile of docs and get answers **with sources**. When the docs don't cover the question, the app says **"I don't know"** instead of guessing. Every change is measured against an **eval set**, and CI fails if the results drop.
 
 Built by [Jessica Baptista](https://www.linkedin.com/in/baptistajessica). Demo corpus: the [FastAPI tutorial docs](https://github.com/fastapi/fastapi) (MIT).
